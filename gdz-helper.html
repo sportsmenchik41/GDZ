@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГДЗ Помощник — Моя Школа</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --card: #1a1a22;
+      --border: #2a2a35;
+      --text: #e8e8ed;
+      --muted: #8888a0;
+      --accent: #6c5ce7;
+      --accent-hover: #7f71f0;
+      --success: #00b894;
+      --danger: #ff6b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      background: #121218;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #252530;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .subject-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      background: #121218;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .subject-item:hover {
+      border-color: #3a3a4a;
+    }
+
+    .subject-item.selected {
+      border-color: var(--accent);
+      background: #1a1625;
+    }
+
+    .subject-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .subject-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .subject-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .subject-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .subject-task {
+      font-size: 0.95rem;
+      color: #c8c8d4;
+      white-space: pre-wrap;
+    }
+
+    .results {
+      display: none;
+    }
+
+    .result-block {
+      background: #121218;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .result-block h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .result-task {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1e1e28;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .link-btn:hover {
+      background: #2a2a38;
+      border-color: var(--accent);
+    }
+
+    .link-btn .site {
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 90px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 10px;
+    }
+
+    .select-all-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .select-all-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ГДЗ Помощник</h1>
+      <p>Вставь текст из «Моя Школа» → выбери предметы → получи ссылки</p>
+    </header>
+
+    <div class="card">
+      <label for="raw">Текст домашки из «Моя Школа»</label>
+      <textarea id="raw" placeholder="Вставь сюда весь текст, который пришёл после «Поделиться»..."></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="parseHomework()">Распарсить</button>
+        <button class="btn btn-secondary" onclick="clearAll()">Очистить</button>
+      </div>
+    </div>
+
+    <div class="card" id="subjectsCard" style="display: none;">
+      <div class="select-all-row">
+        <label>
+          <input type="checkbox" id="selectAll" onchange="toggleAll(this.checked)" />
+          Выбрать все
+        </label>
+        <span id="countLabel" style="color: var(--muted); font-size: 0.9rem;"></span>
+      </div>
+      <div id="subjectsList"></div>
+      <div class="btn-row">
+        <button class="btn" id="searchBtn" onclick="searchGDZ()" disabled>Найти ГДЗ</button>
+      </div>
+    </div>
+
+    <div class="card results" id="resultsCard">
+      <h2 style="margin-bottom: 16px; font-size: 1.2rem;">Результаты поиска</h2>
+      <div id="resultsList"></div>
+    </div>
+
+    <footer>
+      Сделано для тех, кому лень делать ДЗ вручную<br>
+      Не является официальным приложением «Моя Школа»
+    </footer>
+  </div>
+
+  <script>
+    let parsedItems = [];
+
+    function parseHomework() {
+      const raw = document.getElementById('raw').value.trim();
+      if (!raw) {
+        alert('Сначала вставь текст домашки, брат');
+        return;
+      }
+
+      // Разбиваем на блоки по двойным переносам или по паттерну "Предмет на ДД.ММ"
+      const blocks = raw.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+
+      parsedItems = [];
+
+      const subjectRegex = /^(.+?)\s+на\s+(\d{1,2}\.\d{1,2})\s*\(([^)]+)\):\s*([\s\S]*)$/i;
+
+      for (const block of blocks) {
+        const match = block.match(subjectRegex);
+        if (match) {
+          parsedItems.push({
+            subject: match[1].trim(),
+            date: match[2],
+            day: match[3],
+            task: match[4].trim()
+          });
+        } else {
+          // Попробуем более мягкий вариант (если формат чуть отличается)
+          const lines = block.split('\n');
+          if (lines.length >= 2) {
+            const firstLine = lines[0];
+            const softMatch = firstLine.match(/^(.+?)\s+на\s+(\d{1,2}\.\d{1,2})/i);
+            if (softMatch) {
+              parsedItems.push({
+                subject: softMatch[1].trim(),
+                date: softMatch[2],
+                day: '',
+                task: lines.slice(1).join('\n').trim()
+              });
+            }
+          }
+        }
+      }
+
+      if (parsedItems.length === 0) {
+        alert('Не смог распарсить. Проверь, что текст скопирован полностью и в правильном формате.');
+        return;
+      }
+
+      renderSubjects();
+    }
+
+    function renderSubjects() {
+      const list = document.getElementById('subjectsList');
+      const card = document.getElementById('subjectsCard');
+      const resultsCard = document.getElementById('resultsCard');
+
+      list.innerHTML = '';
+      resultsCard.style.display = 'none';
+
+      parsedItems.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'subject-item';
+        div.innerHTML = `
+          <input type="checkbox" id="subj-${index}" onchange="updateSelection()" />
+          <div class="subject-content">
+            <div class="subject-name">${escapeHtml(item.subject)}</div>
+            <div class="subject-date">${item.date}${item.day ? ' (' + item.day + ')' : ''}</div>
+            <div class="subject-task">${escapeHtml(item.task)}</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      card.style.display = 'block';
+      document.getElementById('selectAll').checked = false;
+      updateSelection();
+    }
+
+    function toggleAll(checked) {
+      parsedItems.forEach((_, i) => {
+        const cb = document.getElementById(`subj-${i}`);
+        if (cb) cb.checked = checked;
+      });
+      updateSelection();
+    }
+
+    function updateSelection() {
+      const checkboxes = document.querySelectorAll('#subjectsList input[type="checkbox"]');
+      let selected = 0;
+
+      checkboxes.forEach((cb, i) => {
+        const item = cb.closest('.subject-item');
+        if (cb.checked) {
+          selected++;
+          item.classList.add('selected');
+        } else {
+          item.classList.remove('selected');
+        }
+      });
+
+      document.getElementById('searchBtn').disabled = selected === 0;
+      document.getElementById('countLabel').textContent = selected > 0 ? `Выбрано: ${selected}` : '';
+      document.getElementById('selectAll').checked = selected === parsedItems.length && parsedItems.length > 0;
+    }
+
+    function searchGDZ() {
+      const resultsList = document.getElementById('resultsList');
+      const resultsCard = document.getElementById('resultsCard');
+      resultsList.innerHTML = '';
+
+      parsedItems.forEach((item, index) => {
+        const cb = document.getElementById(`subj-${index}`);
+        if (!cb || !cb.checked) return;
+
+        // Разбиваем задание на отдельные номера, если их несколько
+        const subTasks = splitTasks(item);
+
+        const block = document.createElement('div');
+        block.className = 'result-block';
+
+        let html = `<h3>${escapeHtml(item.subject)}</h3>`;
+        html += `<div class="result-task">${escapeHtml(item.task)}</div>`;
+
+        subTasks.forEach((sub, subIndex) => {
+          const query = `${item.subject} ${sub}`.trim();
+          const links = generateLinks(query);
+
+          if (subTasks.length > 1) {
+            html += `<div style="margin-top: 14px; margin-bottom: 6px; font-size: 0.9rem; color: var(--accent); font-weight: 600;">→ ${escapeHtml(sub)}</div>`;
+          }
+
+          html += `<div class="links" style="margin-bottom: ${subIndex < subTasks.length - 1 ? '12px' : '0'};">
+            ${links.map(l => `
+              <a class="link-btn" href="${l.url}" target="_blank" rel="noopener">
+                <span class="site">${l.name}</span>
+                <span>${l.label}</span>
+              </a>
+            `).join('')}
+          </div>`;
+        });
+
+        block.innerHTML = html;
+        resultsList.appendChild(block);
+      });
+
+      resultsCard.style.display = 'block';
+      resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Разбивает задание на отдельные поисковые куски, если там несколько номеров
+    function splitTasks(item) {
+      const task = item.task.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+
+      // Ищем паттерны типа: №3.30,3.31  или  №2.34, 2.35, 2.38  или  3.30,3.31
+      // Также: упражнения 74, 75   упр. 1, 2
+
+      // 1. Паттерн с номерами вида X.XX через запятую
+      const numberListMatch = task.match(/(?:№\s*)?(\d+\.\d+(?:\s*,\s*\d+\.\d+)+)/i);
+      if (numberListMatch) {
+        const numbers = numberListMatch[1].split(/\s*,\s*/).map(n => n.trim());
+        return numbers.map(n => `№${n}`);
+      }
+
+      // 2. Паттерн "упражнение/упр. 74, 75" или просто числа через запятую после слова упражнение
+      const uprMatch = task.match(/(?:упражнени[ея]|упр\.?)\s*(\d+(?:\s*,\s*\d+)+)/i);
+      if (uprMatch) {
+        const numbers = uprMatch[1].split(/\s*,\s*/).map(n => n.trim());
+        return numbers.map(n => `упражнение ${n}`);
+      }
+
+      // 3. Просто несколько номеров через запятую в начале (типа 436, 437)
+      const simpleList = task.match(/^(\d+(?:\s*,\s*\d+)+)/);
+      if (simpleList) {
+        const numbers = simpleList[1].split(/\s*,\s*/).map(n => n.trim());
+        return numbers.map(n => n);
+      }
+
+      // Если ничего не нашли — возвращаем задание как есть
+      return [task];
+    }
+
+    function generateLinks(query) {
+      const encoded = encodeURIComponent(query);
+      const gdzQuery = encodeURIComponent('гдз ' + query);
+
+      return [
+        {
+          name: 'gdz.ru',
+          label: 'Поиск на gdz.ru',
+          url: `https://gdz.ru/search/?q=${encoded}`
+        },
+        {
+          name: 'Resheba',
+          label: 'Поиск на resheba.me',
+          url: `https://resheba.me/search?q=${encoded}`
+        },
+        {
+          name: 'ГДЗ Ракета',
+          label: 'Поиск на gdz-raketa.ru',
+          url: `https://www.google.com/search?q=${encodeURIComponent('site:gdz-raketa.ru ' + query)}`
+        },
+        {
+          name: 'Google',
+          label: 'Google: гдз ' + query.slice(0, 55),
+          url: `https://www.google.com/search?q=${gdzQuery}`
+        },
+        {
+          name: 'Яндекс',
+          label: 'Яндекс: гдз ' + query.slice(0, 55),
+          url: `https://yandex.ru/search/?text=${gdzQuery}`
+        }
+      ];
+    }
+
+    function clearAll() {
+      document.getElementById('raw').value = '';
+      document.getElementById('subjectsCard').style.display = 'none';
+      document.getElementById('resultsCard').style.display = 'none';
+      parsedItems = [];
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Можно вставить пример для теста
+    // document.getElementById('raw').value = `...`;
+  </script>
+</body>
+</html>
