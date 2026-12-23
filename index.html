@@ -2,7 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6c5ce7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ГДЗ" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>ГДЗ Помощник — Моя Школа</title>
   <style>
     :root {
@@ -86,6 +94,38 @@
     }
 
     textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .class-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .class-row label {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    select#classSelect {
+      background: #121218;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      min-width: 120px;
+      cursor: pointer;
+    }
+
+    select#classSelect:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -282,6 +322,23 @@
     </header>
 
     <div class="card">
+      <div class="class-row">
+        <label for="classSelect">Класс:</label>
+        <select id="classSelect">
+          <option value="">Не выбран</option>
+          <option value="1">1 класс</option>
+          <option value="2">2 класс</option>
+          <option value="3">3 класс</option>
+          <option value="4">4 класс</option>
+          <option value="5">5 класс</option>
+          <option value="6">6 класс</option>
+          <option value="7">7 класс</option>
+          <option value="8">8 класс</option>
+          <option value="9">9 класс</option>
+          <option value="10">10 класс</option>
+          <option value="11">11 класс</option>
+        </select>
+      </div>
       <label for="raw">Текст домашки из «Моя Школа»</label>
       <textarea id="raw" placeholder="Вставь сюда весь текст, который пришёл после «Поделиться»..."></textarea>
       <div class="btn-row">
@@ -498,8 +555,13 @@
     }
 
     function generateLinks(query) {
-      const encoded = encodeURIComponent(query);
-      const gdzQuery = encodeURIComponent('гдз ' + query);
+      const classSelect = document.getElementById('classSelect');
+      const classNum = classSelect ? classSelect.value : '';
+      const classPart = classNum ? `${classNum} класс ` : '';
+
+      const fullQuery = (classPart + query).trim();
+      const encoded = encodeURIComponent(fullQuery);
+      const gdzQuery = encodeURIComponent('гдз ' + fullQuery);
 
       return [
         {
@@ -515,16 +577,16 @@
         {
           name: 'ГДЗ Ракета',
           label: 'Поиск на gdz-raketa.ru',
-          url: `https://www.google.com/search?q=${encodeURIComponent('site:gdz-raketa.ru ' + query)}`
+          url: `https://www.google.com/search?q=${encodeURIComponent('site:gdz-raketa.ru ' + fullQuery)}`
         },
         {
           name: 'Google',
-          label: 'Google: гдз ' + query.slice(0, 55),
+          label: 'Google: гдз ' + fullQuery.slice(0, 50),
           url: `https://www.google.com/search?q=${gdzQuery}`
         },
         {
           name: 'Яндекс',
-          label: 'Яндекс: гдз ' + query.slice(0, 55),
+          label: 'Яндекс: гдз ' + fullQuery.slice(0, 50),
           url: `https://yandex.ru/search/?text=${gdzQuery}`
         }
       ];
@@ -543,8 +605,24 @@
       return div.innerHTML;
     }
 
-    // Можно вставить пример для теста
-    // document.getElementById('raw').value = `...`;
+    // Сохраняем выбранный класс
+    const classSelect = document.getElementById('classSelect');
+    if (classSelect) {
+      const saved = localStorage.getItem('gdz_class');
+      if (saved) classSelect.value = saved;
+      classSelect.addEventListener('change', () => {
+        localStorage.setItem('gdz_class', classSelect.value);
+      });
+    }
+
+    // Регистрация Service Worker для PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered', reg.scope))
+          .catch(err => console.log('SW failed', err));
+      });
+    }
   </script>
 </body>
 </html>
